@@ -109,11 +109,13 @@ export const EXPLAIN = {
   },
 };
 
-// The button in the top bar. It tells the page to open the shark's note (main.js listens).
+// The button in the top bar: a question mark, the sign everyone reads as "explain this".
+// The tooltip says who explains. It tells the page to open the shark's note (main.js listens).
 export function ExplainButton({ class: cls = '' }) {
-  return html`<button type="button" onClick=${() => window.dispatchEvent(new CustomEvent('fb:explain'))} aria-label="הסבר מהכריש" class=${cx('no-print inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white pe-1 ps-1 text-[14px] font-bold text-brand-600 ring-1 ring-brand-200 transition hover:bg-brand-50 hover:ring-brand-300 sm:pe-3.5 cursor-pointer', cls)}>
-    <${SharkAvatar} size=${30} /><span class="whitespace-nowrap max-sm:hidden">הסבר מהכריש</span>
-  </button>`;
+  return html`<span class=${cx('group relative inline-flex shrink-0', cls)}>
+    <button type="button" onClick=${(e) => (e.currentTarget.blur(), window.dispatchEvent(new CustomEvent('fb:explain')))} aria-label="הסבר מהכריש על המסך הזה" class="no-print grid h-10 w-10 place-items-center rounded-full bg-brand-50 font-display text-[22px] font-black leading-none text-brand-600 ring-[1.5px] ring-brand-300 transition hover:bg-brand-600 hover:text-white hover:ring-brand-600 focus-visible:bg-brand-600 focus-visible:text-white cursor-pointer">?</button>
+    <span role="tooltip" class="pointer-events-none absolute end-0 top-[calc(100%+8px)] z-30 hidden whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-bold text-white shadow-lg group-hover:block group-focus-within:block">הסבר מהכריש על המסך הזה</span>
+  </span>`;
 }
 
 // The inside of the shark's note: the explanation, then the chat.
