@@ -701,7 +701,7 @@ export function hintFor(call) {
   // What is still missing, in the order of the call.
   add(!f.frame, `${c.first} עוד לא ${she('יודעת', 'יודע')} מה יקרה בשיחה ושבסוף מחליטים יחד.`);
   add(!f.whyNow, `עוד לא שמעת למה דווקא עכשיו. משהו קרה, שבגללו ${c.first} ${she('השאירה', 'השאיר')} פרטים.`);
-  add(!f.tries, 'מה כבר קרה לפני השיחה הזאת? מה ניסו, ומה לא עבד. שם מסתתרת התחמושת.');
+  add(!f.tries, 'מה כבר ניסו לפני השיחה הזאת, ומה לא עבד? מה שלא עבד אומר מה הפתרון הבא חייב לסגור.');
   add(!f.motive, `יש בעיה, אין סיבה. מה ישתנה אצל ${c.first} כשזה ייפתר?`);
   add(!f.need, `מה הפתרון חייב לכלול הפעם, בעיני ${c.first}? ומה בשום אופן לא יכול לחזור?`);
   const heard = theirs.map((t) => hookOf(c, t)).filter(Boolean).map((h) => `"${h.quote}"`);
