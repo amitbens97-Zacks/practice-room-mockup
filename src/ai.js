@@ -4,7 +4,7 @@
 // system does in production.
 // The mockup is a static page, so the API key is typed by whoever opens it (Shift+D) and
 // is kept only in that browser's localStorage. Without a key, coach.js plays the client.
-import { USER, CONTEXT, CLIENT_FILE, CLIENTS, LEVELS, STAGES, DIMS as DIM_LIST, g } from './data.js';
+import { USER, CONTEXT, CLIENT_FILE, CLIENTS, LEVELS, STAGES, DIMS as DIM_LIST, g, TRACK_NAMES } from './data.js';
 import { money } from './lib.js';
 
 const KEY = 'flowbiz-pr-apikey';
@@ -59,7 +59,7 @@ export function contextBlock() {
     `התנגדות הזהב: "${CLIENT_FILE.golden}".`,
     '',
     'מסלולים (המחירים כוללים מע"מ):',
-    ...CONTEXT.tracks.map((t) => `- ${t.name}: ${money(t.price)}${t.price === 2200 ? ' לחודש' : ''}. ${t.note}.`),
+    ...CONTEXT.tracks.map((t) => `- ${t.name}: ${money(t.price)}${t.monthly ? ' לחודש' : ''}. ${t.note}.`),
     `בונוס: ${CONTEXT.bonus}.`,
     `ערבות: ${CONTEXT.guarantee}.`,
     '',
@@ -200,7 +200,7 @@ export async function buildClient(d, formLabel) {
       'המתאמן תיאר לקוח אמיתי שלו, כדי להתאמן לפני שיחה אמיתית איתו. בנה ממנו מצב נסתר מלא לפי 5.1, נאמן לתיאור:',
       '- מה שכתוב בתיאור הוא עובדה. אל תשנה אותו ואל תסתור אותו.',
       '- מה שחסר, השלם באופן סביר מהעיסוק ומבלוק ההקשר, והתחל כל שדה שהשלמת במילה "השערה:". בלי מספרים מדויקים שלא נאמרו.',
-      '- התאמה אמיתית (3.6): בדוק בכנות מול המסלולים בבלוק. core = המוצר המרכזי, vip = יום VIP, workshop = הסדנה. kind=none ו-track=none אם שום מסלול לא עונה על מה שתואר. אל תטה ל"מתאים" כי זה לקוח של המתאמן.',
+      `- התאמה אמיתית (3.6): בדוק בכנות מול המסלולים בבלוק. core = המוצר המרכזי, vip = ${TRACK_NAMES.vip}, workshop = ${TRACK_NAMES.workshop}. kind=none ו-track=none אם שום מסלול לא עונה על מה שתואר. אל תטה ל"מתאים" כי זה לקוח של המתאמן.`,
       '- ההתנגדות העיקרית היא הדאגה שהמתאמן תיאר, במילים שלו.',
       `- ${he('הלקוח גבר', 'הלקוחה אישה')}. כתוב את השדות בגוף שלישי.`,
     ].join('\n'),

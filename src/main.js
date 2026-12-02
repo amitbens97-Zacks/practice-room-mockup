@@ -11,7 +11,7 @@
 import { html, render, useState, useEffect, useRef, Icon } from './lib.js';
 import { PartnerBubble, Progress, TopBar, BottomBar, Status, PrimaryButton, Button, Toast } from './components.js';
 import { EXPLAIN, ExplainButton, SharkTalk } from './explain.js';
-import { STEP, PARTS, CLIENTS, FORMS, SHEET, SHEET_FROM_SAMPLE, SAMPLE_CALL, SAMPLE_FEEDBACK, STAGE_DRILL, clientFromDescription, registerClient, g } from './data.js';
+import { STEP, PARTS, CLIENTS, FORMS, SHEET, SHEET_FROM_SAMPLE, SAMPLE_CALL, SAMPLE_FEEDBACK, STAGE_DRILL, clientFromDescription, registerClient, g, SAMPLE_END, DEMO } from './data.js';
 import { newCall, userSays, hintFor, feedbackFor, talkRatio } from './coach.js';
 import * as ai from './ai.js';
 import { hasAI } from './ai.js';
@@ -53,7 +53,7 @@ function sampleCall(done) {
     ...newCall('ronit', 2),
     id: nextId(),
     sample: true,
-    msgs: SAMPLE_CALL.map(([who, text]) => ({ who: who === 'me' ? 'me' : 'client', text })).concat(done ? [{ who: 'end', text: 'רונית קבעה: מחר ב-9:00' }] : []),
+    msgs: SAMPLE_CALL.map(([who, text]) => ({ who: who === 'me' ? 'me' : 'client', text })).concat(done ? [{ who: 'end', text: SAMPLE_END }] : []),
     reached: done ? SAMPLE_REACHED : [],
     outcome: done ? 'next' : null,
     feedback: done ? { ...SAMPLE_FEEDBACK, avg: sampleAvg() } : null,
@@ -104,6 +104,7 @@ function App({ view: shellView, onViewChange }) {
     q.set('screen', route.screen);
     if (EMBED) q.set('embed', '1');
     if (params.get('user')) q.set('user', params.get('user'));
+    if (DEMO) q.set('demo', DEMO);
     history.replaceState(null, '', `${location.pathname}?${q}`);
     setUnread(true);
     document.querySelector('main')?.scrollTo(0, 0);
@@ -218,7 +219,7 @@ function App({ view: shellView, onViewChange }) {
       timers.current[`s${i}`] = setTimeout(() => {
         const reached = SAMPLE_REACHED.slice(0, Math.ceil(((i + 1) / lines.length) * SAMPLE_REACHED.length));
         setCall(id, (c) => ({ msgs: [...c.msgs, m], reached, ...(i === lines.length - 1 ? { outcome: 'next' } : {}) }));
-        if (i === lines.length - 1) setCall(id, (c) => ({ msgs: [...c.msgs, { who: 'end', text: 'רונית קבעה: מחר ב-9:00' }] }));
+        if (i === lines.length - 1) setCall(id, (c) => ({ msgs: [...c.msgs, { who: 'end', text: SAMPLE_END }] }));
       }, 380 * (i + 1));
     });
   };

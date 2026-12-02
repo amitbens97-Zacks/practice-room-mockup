@@ -180,6 +180,10 @@
           var url = new URL('./src/' + m + '.js', location.href).href;
           imports[url] = url + '?v=' + v;
         });
+        // ?demo=football: the shared demo user (a kids football coach) replaces the base data.
+        if (new URLSearchParams(location.search).get('demo') === 'football') {
+          imports[new URL('./src/data.js', location.href).href] = new URL('./src/data-football.js', location.href).href + '?v=' + v;
+        }
         var map = document.createElement('script');
         map.type = 'importmap';
         map.textContent = JSON.stringify({ imports: imports });

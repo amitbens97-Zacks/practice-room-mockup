@@ -4,7 +4,7 @@
 import { html, useState, useEffect, Icon, cx, confetti, money, PencilLine } from './lib.js';
 import { Button, Note, StepHeading, SharkAvatar, PartnerNote } from './components.js';
 import { Sheet, Tag, Field, Chips, inputCls } from './ui.js';
-import { USER, CLIENTS, POOL_CLIENTS, CONTEXT, CLIENT_FILE, FORMS, LEVELS, GROUPS, STAGES, PARTS, g } from './data.js';
+import { USER, CLIENTS, POOL_CLIENTS, CONTEXT, CLIENT_FILE, FORMS, LEVELS, GROUPS, STAGES, PARTS, g, OPENING_ART, WORDING } from './data.js';
 
 export const formOf = (id) => FORMS.find((f) => f.id === id);
 export const OUTCOME = {
@@ -40,24 +40,20 @@ export function Opening() {
 // it, the score and the one fix. The lines appear one by one, and רונית is typing.
 function OpeningArt() {
   const ronit = CLIENTS[0];
-  const lines = [
-    ['them', 'ניסיתי כבר סוכנות. זה לא עבד.'],
-    ['me', 'מה הכי מפריע לך, שזה יהיה שוב אותו דבר?'],
-    ['them', 'כן. שאשלם, ושוב לא אדע מה קורה.'],
-  ];
+  const lines = OPENING_ART.lines;
   return html`<div class="relative mx-auto h-[440px] w-full max-w-[420px] select-none" aria-hidden="true">
     <div class="absolute inset-x-4 bottom-4 top-12 rounded-[44px] bg-brand-50"></div>
     <div class="absolute bottom-10 left-8 h-24 w-24 rounded-full border-2 border-dashed border-brand-200"></div>
 
     <div class="paper absolute right-0 top-0 w-[190px] rotate-[6deg] rounded-[14px] p-3">
       <p class="mb-2 flex items-center gap-1.5 text-[12px] font-bold text-muted"><${Icon} name="file-check-2" size=${13} class="text-brand-600" />דף תשובות להתנגדויות</p>
-      <p class="mb-1 text-[12px] font-bold">"ניסיתי כבר סוכנות"</p>
+      <p class="mb-1 text-[12px] font-bold">${OPENING_ART.sheet}</p>
       <span class="mb-2 inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-600"><${Icon} name="pencil" size=${10} />במילים שלך</span>
       <div class="flex flex-col gap-1.5"><span class="h-1.5 w-full rounded-full bg-line"></span><span class="h-1.5 w-4/5 rounded-full bg-line"></span><span class="h-1.5 w-3/5 rounded-full bg-line"></span></div>
     </div>
 
     <div class="paper absolute left-1/2 top-[92px] w-[292px] -translate-x-1/2 rotate-[-1.5deg] rounded-[20px] p-3.5">
-      <div class="mb-2.5 flex items-center gap-2"><${Avatar} client=${ronit} size=${34} /><span class="min-w-0"><b class="block text-[15px] leading-tight">רונית לוי</b><small class="flex items-center gap-1 text-[11px] text-muted"><span class="pulse-dot h-1.5 w-1.5 rounded-full bg-money"></span>בשיחה · רמה 2</small></span></div>
+      <div class="mb-2.5 flex items-center gap-2"><${Avatar} client=${ronit} size=${34} /><span class="min-w-0"><b class="block text-[15px] leading-tight">${ronit.name}</b><small class="flex items-center gap-1 text-[11px] text-muted"><span class="pulse-dot h-1.5 w-1.5 rounded-full bg-money"></span>בשיחה · רמה 2</small></span></div>
       <div class="mb-3 flex gap-1">${[1, 1, 1, 0.5, 0, 0].map((v, i) => html`<span key=${i} class=${cx('h-1.5 flex-1 rounded-full', v === 1 ? 'bg-brand-600' : v ? 'bg-brand-300' : 'bg-line')}></span>`)}</div>
       <div class="flex flex-col gap-2 text-[14px]">
         ${lines.map(([who, t], i) => html`<p key=${i} class=${cx('rise max-w-[85%] rounded-2xl px-3 py-2 leading-snug', who === 'me' ? 'self-end rounded-ee-sm bg-brand-600 text-white' : 'self-start rounded-es-sm border border-line bg-white')} style=${{ animationDelay: `${0.25 + i * 0.45}s` }}>${t}</p>`)}
@@ -173,7 +169,7 @@ export function Room({ state, onPick, onAdd, onBuild, onMore, onResume, onTool, 
       })}
       ${filter === 'all' && html`<button type="button" onClick=${add} aria-busy=${building} class="group flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-brand-300 bg-white/50 p-5 text-center transition hover:border-brand-600 hover:bg-brand-50 cursor-pointer">
         ${building
-          ? html`<span class="grid h-12 w-12 place-items-center rounded-full bg-brand-50"><span class="fb-spin" style=${{ width: 20, height: 20, borderColor: '#2f5fc4', borderTopColor: 'transparent' }}></span></span><b class="font-display text-[18px]">בונה לקוח חדש...</b><small class="max-w-[30ch] text-[14px] text-muted">מתיק הלקוח, מהסל ומההצעה שלך. עסק אחר, דאגה אחרת.</small>`
+          ? html`<span class="grid h-12 w-12 place-items-center rounded-full bg-brand-50"><span class="fb-spin" style=${{ width: 20, height: 20, borderColor: '#2f5fc4', borderTopColor: 'transparent' }}></span></span><b class="font-display text-[18px]">בונה לקוח חדש...</b><small class="max-w-[30ch] text-[14px] text-muted">מתיק הלקוח, מהסל ומההצעה שלך. ${WORDING.newClient}</small>`
           : html`<span class="grid h-12 w-12 place-items-center rounded-full bg-brand-600 text-white transition group-hover:scale-105"><${Icon} name="user-plus" size=${22} /></span><b class="font-display text-[19px]">לקוח חדש</b><small class="max-w-[30ch] text-[14px] text-muted">עוד לקוח מאותו קהל, עם דאגה שעוד לא פגשת. אפשר להוסיף כמה שרוצים.</small>`}
       </button>`}
       ${filter === 'all' && html`<button type="button" onClick=${() => !buildingReal && setDescribe(true)} aria-busy=${!!buildingReal} class="group flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-[#e6cd8e] bg-[#fdf8ea] p-5 text-center transition hover:border-[#a8701a] cursor-pointer">
@@ -225,7 +221,7 @@ export function RealClientSheet({ onClose, onSubmit }) {
       <${Field} label="שם"><input class=${inputCls} value=${d.first} onInput=${set('first')} placeholder="למשל: שירן" /><//>
       <div class="mb-4"><span class="mb-1 block text-[14px] font-bold text-ink">לשון</span><${Chips} small options=${[{ id: 'm', label: 'הוא' }, { id: 'f', label: 'היא' }]} value=${d.fem ? 'f' : 'm'} onChange=${(v) => setD({ ...d, fem: v === 'f' })} /></div>
     </div>
-    <${Field} label=${he('מי הוא', 'מי היא')} hint="עיסוק, וכמה גדול העסק"><input class=${inputCls} value=${d.who} onInput=${set('who')} placeholder=${he('מתקין פרגולות, 2 עובדים', 'בעלת סטודיו לפילאטיס, 2 מדריכות')} /><//>
+    <${Field} label=${he('מי הוא', 'מי היא')} hint=${WORDING.whoHint}><input class=${inputCls} value=${d.who} onInput=${set('who')} placeholder=${he(...WORDING.whoPlaceholder)} /><//>
     <${Field} label=${he('מה הוא כתב או אמר לך', 'מה היא כתבה או אמרה לך')} hint=${`כמו שזה הגיע, במילים ${his}`}><textarea rows="2" class=${ta} value=${d.said} onInput=${set('said')} placeholder="ראיתי את הפוסט שלך. כמה זה עולה?"></textarea><//>
     <div class="mb-4">
       <span class="mb-1 block text-[14px] font-bold text-ink">${he('מה הכי מדאיג אותו', 'מה הכי מדאיג אותה')}</span>
@@ -245,7 +241,7 @@ export function ContextSheet({ onClose }) {
     <p class="mb-2 text-[14px] text-muted">הלקוחות המדומים והמשוב נשענים רק על מה שכתוב כאן. מה שחסר, לא ממציאים. אפשר לתקן בשלב שממנו זה הגיע.</p>
     <div class="fb-panel !p-4">
       <${Row} k="מה ${g('אתה מוכר', 'את מוכרת')}" from="ההצעה המנצחת">${CONTEXT.sells}<//>
-      <${Row} k="המסלולים" from="סל המוצרים">${CONTEXT.tracks.map((t) => html`<p key=${t.name}><b>${t.name}</b>: ${money(t.price)}${t.price === 2200 ? ' בחודש' : ''} <span class="text-muted">· ${t.note}</span></p>`)}<//>
+      <${Row} k="המסלולים" from="סל המוצרים">${CONTEXT.tracks.map((t) => html`<p key=${t.name}><b>${t.name}</b>: ${money(t.price)}${t.monthly ? ' בחודש' : ''} <span class="text-muted">· ${t.note}</span></p>`)}<//>
       <${Row} k="בונוס וערבות" from="ההצעה המנצחת"><p>${CONTEXT.bonus}</p><p>${CONTEXT.guarantee}</p><//>
       <${Row} k="הלקוחות" from="תיק הלקוח"><p>${USER.audience}. הכאב: ${CLIENT_FILE.pain}. הטריגר: ${CLIENT_FILE.trigger}. התנגדות הזהב: "${CLIENT_FILE.golden}".</p><//>
       <${Row} k="הוכחות" from="דף המסרים"><p>עוד אין לקוחות, אז הסיפורים בשיחה מגיעים מהניסיון שלך: ${USER.experience}. עדות ממוצאת מסומנת במשוב כדגל אדום.</p><//>

@@ -5,9 +5,11 @@
 // answer, a good question opens one more layer, an exact summary warms the client,
 // a long explanation cools them, an early price brings the objection, pressure loses trust.
 // The feedback at the end follows prompt section 8 and is built from what happened.
-import { g, USER, CLIENTS, STAGES, DIMS, fixDim } from './data.js';
+import { g, USER, CLIENTS, STAGES, DIMS, fixDim, TRACK_RE, SHALLOW_MOTIVE, CLIENT_LINES, CLIENT_HOOKS } from './data.js';
 
 const R = (re) => (t) => re.test(t);
+// A fit sentence: the general forms here, the demo's own track names in TRACK_RE.fit.
+const FIT_RE = /(זה |לא |שזה |ש)מתאי(ם|מה) (לך|ל[א-ת]+)|(תוכנית|הליווי|הסדנה|VIP|ה?מסלול)[^.?!]{0,25}מתאי(ם|מה)|לא בשבילך|זה לא מה שיפתור|לא חושב(ת)? שזה|בדיוק מה ש(את|אתה|אנחנו|אני)|המסלול (ה)?מתאים|מה שמתאים לך|VIP|יום אחד מרוכז|הסדנה (האישית )?(תתאים|מתאימה)/;
 const IS = {
   price: R(/₪|\b\d,?\d{3}\b|המחיר|מחיר של|עלות/),
   frame: R(/בסוף (השיחה|נחליט)|נחליט (יחד|ביחד)|כן או לא|מה יקרה בשיחה|בחצי השעה|ברבע השעה|איך השיחה תיראה/),
@@ -15,7 +17,7 @@ const IS = {
   about: R(/(^|\s)ת?ספר(י|ו)? (לי )?(על|קצת|מה|איך)|^ת?ספר(י|ו)? לי[.!?]?$|על העסק|מה (את|אתה) עוש(ה|ים)|במה (את|אתה) עוס(ק|קת)|איך העסק|מה העסק|הכירי? לי|תציג(י)? את עצמך/),
   small: R(/מה שלומך|מה נשמע|מה העניינים|איך (את|אתה) מרגיש|מה קורה איתך/),
   turn: R(/^(תורך|תורך\.|אני מקשיב(ה)?|אני איתך|כן\??|נו|יאללה)$|(בוא|בואי|בואו) נתחיל|נתחיל\?|מעולה,? (בוא|בואי)/),
-  numbers: R(/כמה (לקוחות|מטופלים|מטופלות|פניות|עבודות|פרויקטים|מרוויח|מרוויחה|הכנסה|עובדים|עובדות)|במספרים|מחזור|הכנסה/),
+  numbers: R(/כמה (לקוחות|מטופלים|מטופלות|פניות|עבודות|פרויקטים|מרוויח|מרוויחה|הכנסה|עובדים|עובדות|דקות|משחקים|שערים|גולים)|במספרים|מחזור|הכנסה/),
   tries: R(/ניסית|ניסיתם|מה עשית(ם)? עד|ניסיונות|מה כבר עשית|מה עשית בשביל/),
   likes: R(/אהבת|מה עבד|מה לא עבד|מה היה טוב|מה היה חסר/),
   motive: R(/מה ישתנה|למה (זה )?חשוב|מה יקרה אם|בעוד שנה|בשביל מה|למה דווקא|מה זה (ישנה|יאפשר)|מה (זה )?אומר (לך|עלייך|עליך)/),
@@ -25,7 +27,7 @@ const IS = {
   success: R(/מה צריך לקרות (בשיחה|היום)|שיחה מוצלחת|שתרגיש|שתרגישי/),
   // Prompt v2: what the solution must hold, the fit check, a pitch in a question mark, parting well.
   need: R(/מה (צריך|חייב|חשוב) (ש)?(יהיה|יקרה|לקרות|להיות)|כדי שזה (באמת |הפעם )?יעבוד|מה לא יכול (לחזור|לקרות)|מה חייב להיות|מה (את|אתה) צריכ(ה)? (מ|ש)|מה היית רוצה שיהיה/),
-  fit: R(/(זה |לא |שזה |ש)מתאי(ם|מה) (לך|ל[א-ת]+)|(תוכנית|הליווי|הסדנה|VIP|ה?מסלול)[^.?!]{0,25}מתאי(ם|מה)|לא בשבילך|זה לא מה שיפתור|לא חושב(ת)? שזה|בדיוק מה ש(את|אתה|אנחנו|אני)|המסלול (ה)?מתאים|מה שמתאים לך|VIP|יום אחד מרוכז|הסדנה (האישית )?(תתאים|מתאימה)/),
+  fit: (t) => FIT_RE.test(t) || TRACK_RE.fit.test(t),
   disguised: R(/ניסית(ם)? (כבר )?(פרסום|ממומן|קמפיין|אינסטגרם|פייסבוק|גוגל|טיקטוק|סוכנות|ליווי)|לא היה עוזר לך|לא (היית רוצה|כדאי לך|עדיף)|לא חשבת על (ליווי|פרסום|קמפיין)/),
   part: R(/בהצלחה|נדבר באביב|אחרי החורף|(ת|י)חזור(י)? אליי כש|אפנה אותך|אמליץ לך על|אחבר אותך|שווה לך לנסות לבד|(תוכל|תוכלי) לעשות (את זה )?לבד/),
   summary: R(/אם אני מסכמ|אם אני מסכם|לסכם|כלומר|הבנתי נכון|אז (את|אתה) היום/),
@@ -46,7 +48,7 @@ const IS = {
   question: R(/\?/),
 };
 
-const CLIENT_WORDS = {
+const BASE_WORDS = {
   ronit: [/חלש/, /30|שלושים/, /עובדות/, /סוכנות|לייק/, /לא ידעת|מה קורה/],
   avi: [/חורף/, /משכורות|עובדים/, /יד2|מודעות/, /זול|מחיר/],
   michal: [/קטנ/, /בית שלם|גדול/, /קורס/, /אינסטגרם/],
@@ -57,7 +59,7 @@ const CLIENT_WORDS = {
 };
 
 // The client's lines by what the user did. {u} = how the client addresses the user.
-const LINES = {
+const BASE_LINES = {
   ronit: {
     about: ['קליניקה לפיזיותרפיה בקריית ביאליק. אני ועוד שתי מטפלות, שש שנים. רוב המטופלים הגיעו עד עכשיו מהמלצות.', 'מה עוד לספר... בעיקר אורתופדיה וספורטאים.'],
     turn: ['(מחייכת) אני? חשבתי ש{you} {tell} לי.', 'כן, אני מקשיבה.'],
@@ -270,6 +272,8 @@ const LINES = {
     fitAlt: `"אגיד לך בכנות: התוכנית שלי בונה איתך מערך שאתה מוביל, ואתה רוצה שמישהו יעשה בשבילך. היא לא מתאימה לך. מה שכן: מנהל קמפיינים מקומי, ותזכורת שירות ללקוחות הקבועים. רוצה שאחבר אותך?"`,
   },
 };
+const CLIENT_WORDS = CLIENT_HOOKS || BASE_WORDS;
+const LINES = CLIENT_LINES || BASE_LINES;
 // ---------- A client the user described ("לקוח אמיתי שלי") ----------
 // The rule engine has no written lines for them, so the lines are built from the
 // description: what they wrote, the worry in their words, what they tried, and the
@@ -327,8 +331,10 @@ const wordsOf = (c) => CLIENT_WORDS[c.id] || (CLIENT_WORDS[c.id] = genericWords(
 // One fixed line of a client, or the default when the client has none.
 const lineOf = (L, k, dflt) => fill(L[k] == null ? dflt : Array.isArray(L[k]) ? L[k][0] : L[k]);
 // Which track a fit sentence points to, and which is right for each client (data.js hidden.fit).
-const trackOf = (t) => (/לא מתאי[םמ]|לא בשבילך|לא מה שיפתור|לא חושב(ת)? שזה/.test(t) ? 'none' : /VIP|יום אחד/.test(t) ? 'vip' : /סדנ/.test(t) ? 'workshop' : 'core');
+const trackOf = (t) => (TRACK_RE.none.test(t) ? 'none' : TRACK_RE.vip.test(t) ? 'vip' : TRACK_RE.workshop.test(t) ? 'workshop' : 'core');
 
+// The client of the sample call (id 'ronit' in every demo).
+const SAMPLE = () => CLIENTS.find((x) => x.id === 'ronit') || CLIENTS[0];
 const pick = (arr, i = 0) => fill(arr[Math.min(i, arr.length - 1)]);
 // The client addresses the trainee by the trainee's gender.
 const fill = (t) =>
@@ -352,7 +358,7 @@ export function newCall(clientId, level = 2) {
 const STAGE_OF = { hello: 1, turn: 1, about: 3, frame: 2, whyNow: 3, numbers: 4, success: 5, tries: 6, likes: 6, motive: 6, echo: 6, need: 7, summary: 8, fault: 8, budget: 9, decider: 9, time: 9, fit: 10, permission: 12, pitch: 12, threeQ: 13, price: 14, worryQ: 14, isolate: 14, loop: 14, close: 14, nextStep: 15, part: 15 };
 // The right answer of the fit check for this client: the track, or "none" when nothing fits.
 const fitRight = (c, tr) => tr === c.hidden.fit.track || (c.hidden.fit.kind === 'none' && tr === 'none');
-const priceTrack = (t) => (/890|סדנ/.test(t) ? 'workshop' : /3,?900|VIP|יום אחד/.test(t) ? 'vip' : 'core');
+const priceTrack = (t) => (TRACK_RE.priceWorkshop.test(t) ? 'workshop' : TRACK_RE.priceVip.test(t) ? 'vip' : 'core');
 
 // One user message in, the client's reply out. Returns the new call state.
 export function userSays(call, text) {
@@ -608,7 +614,7 @@ export function userSays(call, text) {
     f[hit] = f[hit] || text;
     const deep = IS.question(q) && q.length < 160;
     if (hit === 'motive' && st.level >= 3 && !f.tries) {
-      say('לא יודע/ת. שיהיו עוד לקוחות.'.replace('יודע/ת', c.fem ? 'יודעת' : 'יודע'));
+      say(SHALLOW_MOTIVE(c.fem));
       f.motive = null;
       return st;
     }
@@ -876,7 +882,7 @@ export function feedbackFor(call) {
     },
     next: {
       stageN,
-      text: stageN === 8 ? `תרגול שלב אחד: סיכום ותיוג, ${c.id === 'ronit' ? 'מאותו רגע בשיחה' : 'על רגע מהשיחה עם רונית'}.` : stageN === 10 ? 'תרגול שלב אחד: בדיקת התאמה. רונית, מהרגע שאישרה את הסיכום.' : `שוב אותה שיחה, עם ${c.first}. הפעם: ${PRINCIPLE[wi] || ''}`,
+      text: stageN === 8 ? `תרגול שלב אחד: סיכום ותיוג, ${c.id === 'ronit' ? 'מאותו רגע בשיחה' : `על רגע מהשיחה עם ${SAMPLE().first}`}.` : stageN === 10 ? `תרגול שלב אחד: בדיקת התאמה. ${SAMPLE().first}, מהרגע ש${SAMPLE().fem ? 'אישרה' : 'אישר'} את הסיכום.` : `שוב אותה שיחה, עם ${c.first}. הפעם: ${PRINCIPLE[wi] || ''}`,
     },
     map,
     ratio,

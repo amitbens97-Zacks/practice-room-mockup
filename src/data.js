@@ -7,6 +7,9 @@
 // All of it goes into the context block of the sales-coach prompt (section 9).
 // The mockup's demo business is the same as in the other mockups: דניאל כהן, "שיווק שעובד".
 
+// ?demo=football swaps this file for data-football.js (see index.html).
+export const DEMO = null;
+
 export const PARTNER = { name: 'הכריש', role: 'השותף העסקי' };
 
 export const STEP = { n: 12, name: 'חדר התרגול', chapterNo: 5, chapter: 'מגדילים מכירות', icon: 'messages-square' };
@@ -57,7 +60,7 @@ export const CONTEXT = {
     { name: 'תוכנית ליווי 90 יום 1:1', price: 7500, note: 'המוצר המרכזי. עד 3 תשלומים (מהשלב "העסק במספרים")', core: true },
     { name: 'יום VIP אסטרטגי', price: 3900, note: 'יום אחד, תוכנית מוכנה ביד' },
     { name: 'סדנת אסטרטגיה אישית (3 שעות)', price: 890, note: 'המסלול הקטן, למי שאין תקציב לליווי' },
-    { name: 'ריטיינר ליווי חודשי', price: 2200, note: 'בחודש, אחרי התוכנית' },
+    { name: 'ריטיינר ליווי חודשי', price: 2200, monthly: true, note: 'בחודש, אחרי התוכנית' },
   ],
   bonus: 'סדנת אסטרטגיה אישית (שווי 890 ₪) למי שנכנס לתוכנית',
   guarantee: 'החזר מלא אחרי המפגש הראשון, אם לא מרגישים שזה שונה',
@@ -347,6 +350,42 @@ export const CLIENTS = [
     },
   },
 ];
+// How the rule engine reads a fit sentence and a price: which track it points to
+// (core = the main product, vip and workshop = the other tracks, none = nothing fits).
+export const TRACK_RE = {
+  none: /לא מתאי[םמ]|לא בשבילך|לא מה שיפתור|לא חושב(ת)? שזה/,
+  vip: /VIP|יום אחד/,
+  workshop: /סדנ/,
+  priceVip: /3,?900|VIP|יום אחד/,
+  priceWorkshop: /890|סדנ/,
+  fit: /VIP|יום אחד מרוכז|הסדנה (האישית )?(תתאים|מתאימה)/,
+};
+export const TRACK_NAMES = { vip: 'יום VIP', workshop: 'הסדנה' };
+// A shallow answer to "why" at level 3+, before the client trusts the seller.
+export const SHALLOW_MOTIVE = (fem) => (fem ? 'לא יודעת. שיהיו עוד לקוחות.' : 'לא יודע. שיהיו עוד לקוחות.');
+// The clients' lines and hook words live in coach.js; a demo user can bring its own.
+export const CLIENT_LINES = null;
+export const CLIENT_HOOKS = null;
+// The sample call: how it ends, and the opening illustration's lines.
+export const SAMPLE_END = 'רונית קבעה: מחר ב-9:00';
+export const OPENING_ART = {
+  lines: [
+    ['them', 'ניסיתי כבר סוכנות. זה לא עבד.'],
+    ['me', 'מה הכי מפריע לך, שזה יהיה שוב אותו דבר?'],
+    ['them', 'כן. שאשלם, ושוב לא אדע מה קורה.'],
+  ],
+  sheet: '"ניסיתי כבר סוכנות"',
+};
+
+// Words of the screens that depend on who the clients are.
+export const WORDING = {
+  askAbout: 'על העסק', // "בחצי השעה הקרובה אשאל קצת ___"
+  newClient: 'עסק אחר, דאגה אחרת.',
+  whoHint: 'עיסוק, וכמה גדול העסק',
+  whoPlaceholder: ['מתקין פרגולות, 2 עובדים', 'בעלת סטודיו לפילאטיס, 2 מדריכות'],
+  examples: ['אני אנסה קודם לבד', 'יש לך לקוחות שעשו את זה?', 'אחרי החגים נדבר', 'קיבלתי הצעה יותר זולה'],
+};
+
 export const BASE_CLIENTS = CLIENTS.filter((c) => !c.pool);
 export const POOL_CLIENTS = CLIENTS.filter((c) => c.pool);
 

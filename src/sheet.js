@@ -6,7 +6,7 @@
 import { html, useState, Icon, cx, money } from './lib.js';
 import { Button, InlineEdit, Note, PartnerNote, SharkAvatar } from './components.js';
 import { Sheet, Tag } from './ui.js';
-import { FORMS, CONTEXT, g, suggestLocal, sharkLocal } from './data.js';
+import { FORMS, CONTEXT, g, suggestLocal, sharkLocal, WORDING } from './data.js';
 import { hasAI, suggestAnswer, sharkLine } from './ai.js';
 
 const joinAnswer = (r) => `${r.ask} ${r.reply} ${r.close}`;
@@ -57,7 +57,7 @@ function Row({ r, setRow, onRemove, fresh, notify }) {
 // in the sheet's three steps. With a key Claude writes it from the prompt and the context
 // block; without one the mockup answers from patterns built on the same block. Every part of
 // the suggestion can be edited, and its form changed, before it goes on the sheet.
-const EXAMPLES = ['אני אנסה קודם לבד', 'יש לך לקוחות שעשו את זה?', 'אחרי החגים נדבר', 'קיבלתי הצעה יותר זולה'];
+const EXAMPLES = WORDING.examples;
 const SUGGEST_STEPS = [
   ['ask', 'שואלים', 'מה באמת מדאיג'],
   ['reply', 'עונים', 'על הדאגה, עם ההצעה'],
@@ -217,7 +217,7 @@ export function PrepSheet({ client: c, sheet, calls, onClose, notify }) {
   const fitGuess = guess(H.fit.text);
   if (fitGuess) check.push('האם זה באמת מתאים, ולאיזה מסלול');
   const fitLabel = fitGuess ? 'השערה' : { fit: 'מתאים', other: 'מסלול אחר', none: 'לא מתאים' }[H.fit.kind];
-  const opening = `היי ${c.first}, תודה שקבעת. בחצי השעה הקרובה אשאל קצת על העסק, ${g('אספר איך אני עובד', 'אספר איך אני עובדת')}, ובסוף נחליט יחד אם זה מתאים, כן או לא. מתאים לך?`;
+  const opening = `היי ${c.first}, תודה שקבעת. בחצי השעה הקרובה אשאל קצת ${WORDING.askAbout}, ${g('אספר איך אני עובד', 'אספר איך אני עובדת')}, ובסוף נחליט יחד אם זה מתאים, כן או לא. מתאים לך?`;
   const qs = [
     [tries ? 'מה בדיוק לא עבד שם?' : 'מה כבר ניסית עד היום, ומה לא עבד?', tries ? `על "${tries}"` : 'מה שנכשל הוא מה שהפתרון חייב לסגור'],
     ['ומה ישתנה לך כשזה ייפתר?', 'המניע, מתחת לבעיה'],
@@ -280,7 +280,7 @@ function scriptOf(state) {
   const parts = [
     {
       title: 'פתיחה ומסגור', min: 2, goal: 'פותחים באדם, ואומרים מה יקרה בשיחה ושבסוף מחליטים.',
-      lines: [[null, `היי ___, תודה שקבעת. בחצי השעה הקרובה אשאל קצת על העסק, ${g('אספר איך אני עובד', 'אספר איך אני עובדת')}, ובסוף נחליט יחד אם זה מתאים, כן או לא. מתאים לך?`, said('frame')]],
+      lines: [[null, `היי ___, תודה שקבעת. בחצי השעה הקרובה אשאל קצת ${WORDING.askAbout}, ${g('אספר איך אני עובד', 'אספר איך אני עובדת')}, ובסוף נחליט יחד אם זה מתאים, כן או לא. מתאים לך?`, said('frame')]],
     },
     {
       title: 'הגילוי', min: 10, goal: `שאלה אחת בכל פעם. הלקוח מדבר, ${g('אתה מקשיב', 'את מקשיבה')}. על כל תשובה: "מה זאת אומרת ___?" במילה שלו.`,
